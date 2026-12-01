@@ -1,0 +1,224 @@
+@import "tailwindcss";
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-700.css";
+@import "@fontsource/barlow-semi-condensed/latin-700.css";
+
+/*
+  ShopLite design decisions (follows frontend.md; record new ones here)
+
+  Subject    A small general store. Wide catalogue, price + stock on every item.
+  Audience   Casual shoppers, phone or laptop, glancing and comparing prices.
+  Job        Find a product, trust its price, add it to the cart, see the total.
+
+  Colour     From the brief: pastel purple #C5ADC5 and light steel blue #B2B5E0,
+             with neutral accents. The pastels carry surfaces and fills (hero
+             panel, price stickers, cart count). They are too light for text
+             (white on them is only ~2:1), so a deeper shade of the same purple
+             carries links, focus rings and the primary button, and the neutrals
+             are plum-tinted greys. Red means destructive and nothing else;
+             amber means low stock.
+  Type       Barlow for body/UI, Barlow Semi Condensed 700 for headings and
+             prices. One signage-derived family in two widths.
+  Memorable  The price: big dollars, raised cents, on a pastel-purple sticker
+             for the cart total and the product page. Everything else stays quiet.
+
+  Every colour pair below was checked against WCAG AA (most text is AAA) in
+  both themes. Re-check when changing a value.
+
+  Themes: light by default. The header switch sets data-theme="dark" on <html>
+  (see useTheme) and remembers the choice; index.html applies it before first
+  paint so there is no flash. The browser's own dark-mode setting is ignored.
+*/
+
+@theme static {
+  /* ── Colour: brand ── */
+  /* Brand = the deep shade of the pastel purple: primary action, links, focus
+     ring, selected state. Darker steps add saturation and lose brightness. */
+  --color-brand: #5f4561;          /* white on it 8.4:1; 7.8:1 as text on the page */
+  --color-brand-hover: #4c3550;
+  --color-brand-active: #3a2640;
+  --color-brand-subtle: #ede4ed;   /* light plum tint: text selection */
+  --color-on-brand: #ffffff;
+  /* The two pastels from the brief, used as fills only */
+  --color-accent: #c5adc5;         /* pastel purple: cart count, price sticker */
+  --color-on-accent: #241c2b;      /* 8:1 on accent */
+  --color-support: #b2b5e0;        /* light steel blue: hero panel, hover fills; ink on it 8.3:1 */
+  --color-band: #c5adc5;           /* footer band: the pastel purple again */
+  --color-on-band: #241c2b;        /* 8:1 on the band */
+
+  /* ── Colour: neutrals, all pulled toward the brand hue ── */
+  --color-page: #f8f6f9;           /* page background */
+  --color-surface: #ffffff;        /* header, panels, inputs */
+  --color-sunken: #ece7ee;         /* hover fills, skeletons, disabled */
+  --color-photo: #ffffff;          /* mat behind product photos; stays light in dark theme */
+  --color-line: #ded7e1;           /* hairlines and dividers */
+  --color-line-strong: #7a6f83;    /* input boundaries, 3:1+ on page and surface */
+  --color-ink: #241c2b;            /* text, 15:1 on page */
+  --color-ink-soft: #5a4f63;       /* secondary text, 7.2:1 on page */
+
+  /* ── Colour: semantics, always the same meaning ── */
+  --color-success: #1b7a3d;
+  --color-success-subtle: #e2f4e8;
+  --color-warning: #8a5200;
+  --color-warning-subtle: #fff1d0;
+  --color-danger: #b42318;
+  --color-danger-subtle: #fde9e7;
+  --color-info: #1d5fa8;
+  --color-info-subtle: #e3eefa;
+
+  /* ── Type ── */
+  --font-sans: "Barlow", "Segoe UI", Arial, sans-serif;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+
+  /* 1.25 scale, each step with its own leading */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.563rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 1.953rem;
+  --text-2xl--line-height: 1.2;
+  --text-3xl: 2.441rem;
+  --text-3xl--line-height: 1.15;
+  --text-display: clamp(2.5rem, 6vw, 4.768rem);
+  --text-display--line-height: 1.05;
+  --tracking-display: -0.01em;
+
+  /* ── Radius: varies with hierarchy ── */
+  --radius-sm: 6px;                /* inputs, small controls */
+  --radius-md: 10px;               /* buttons, photo mats, stickers */
+  --radius-lg: 16px;               /* large panels */
+
+  /* ── Elevation: only things that really sit above the page ── */
+  --shadow-raised: 0 1px 2px hsl(290 20% 14% / 0.08), 0 2px 8px hsl(290 20% 14% / 0.06);
+  --shadow-overlay: 0 8px 32px hsl(290 20% 14% / 0.16);
+
+  /* ── Motion: one ease family; 120ms feedback, 220ms transitions ── */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* Cart count ticks when the number changes: tells you an item landed */
+  --animate-pop: pop 220ms var(--ease-out);
+  @keyframes pop {
+    0% { transform: scale(0.6); }
+    60% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+  }
+}
+
+/* Dark theme: raise surfaces to show elevation, lighten the brand, flip text-on-brand.
+   Switched on by the header button, which sets data-theme="dark" on <html>. */
+:root[data-theme="dark"] {
+  /* On dark, the pastel purple from the brief is itself the brand colour */
+  --color-brand: #c5adc5;
+  --color-brand-hover: #d5c2d5;
+  --color-brand-active: #e2d3e2;
+  --color-brand-subtle: #2e2433;
+  --color-on-brand: #241c2b;
+  --color-support: #262a4b;        /* deep steel blue, so the hero isn't a glare */
+  --color-band: #1c1722;           /* the footer band becomes a raised dark surface */
+  --color-on-band: #b7adbf;
+
+  --color-page: #130f17;
+  --color-surface: #1c1722;
+  --color-sunken: #272030;
+  --color-photo: #e9e4ec;          /* photos are shot on light backgrounds, so the mat stays light */
+  --color-line: #3a3144;
+  --color-line-strong: #7b6f86;
+  --color-ink: #f1ecf3;
+  --color-ink-soft: #b7adbf;
+
+  --color-success: #5ccb86;
+  --color-success-subtle: #12301e;
+  --color-warning: #f2b84b;
+  --color-warning-subtle: #3a2a08;
+  --color-danger: #ff8f85;
+  --color-danger-subtle: #3b1512;
+  --color-info: #7db7f5;
+  --color-info-subtle: #0f2a45;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* Native controls (the filter dropdowns, scrollbars) follow the chosen theme */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Tailwind 4 defaults borders to currentColor; use the hairline token instead */
+  *, ::before, ::after {
+    border-color: var(--color-line);
+  }
+
+  ::selection {
+    background-color: var(--color-brand-subtle);
+    color: var(--color-ink);
+  }
+
+  /* Keyboard focus: visible, brand-coloured, never removed without a replacement */
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+
+  /* Programmatic focus on <main> (skip link) shouldn't draw a ring */
+  main:focus {
+    outline: none;
+  }
+}
+
+/* Page gutters: 16 / 24 / 32px, content capped at 1280px */
+@utility page-container {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (min-width: 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (min-width: 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* Used by the product image strip; hides the scrollbar but keeps scrolling */
+@utility scrollbar-none {
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
